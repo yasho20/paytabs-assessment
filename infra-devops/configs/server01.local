@@ -1,0 +1,8 @@
+server {
+    listen 80;
+    server_name server01.local;
+    root /var/www/server01.local;
+    index index.html;
+    access_log /var/log/nginx/server01.access.log;
+    error_log /var/log/nginx/server01.error.log;
+}
