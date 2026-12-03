@@ -44,6 +44,8 @@ UFW firewall (allow 22, 80, 443 only)
 |  Docker Nginx :8080 -> container :80          |
 |  SSH :22 (key only, no root login)            |
 |  Node Exporter 127.0.0.1:9100 (localhost only)|
+|  Prometheus 127.0.0.1:9090 (localhost only)   |
+|  Grafana 127.0.0.1:3000 (SSH tunnel only)     |
 |  healthcheck.sh                               |
 +-----------------------------------------------+
 ```
@@ -204,7 +206,42 @@ nginx, ssh and rsyslog all report `1` (active).
 ![Node Exporter metrics](screenshots/prometheus%20node%20exporter.png)
 
 ### Bonus: Prometheus + Grafana
-_Status: (update this section if completed)_
+
+**Prometheus** (installed from the Ubuntu repository), bound to localhost only:
+```bash
+sudo apt install prometheus -y
+echo 'ARGS="--web.listen-address=127.0.0.1:9090"' | sudo tee /etc/default/prometheus
+sudo systemctl restart prometheus
+curl -s 'localhost:9090/api/v1/query?query=up'
+```
+Both targets (`prometheus` on `localhost:9090` and `node` on `localhost:9100`) report `up = 1`.
+
+**Grafana** runs in Docker on the host network, bound to localhost only:
+```bash
+sudo docker run -d --name grafana --network host --restart unless-stopped \
+  -e GF_SERVER_HTTP_ADDR=127.0.0.1 -v grafana-data:/var/lib/grafana grafana/grafana-oss
+curl -s localhost:3000/api/health
+```
+Grafana is reached through an SSH tunnel, so no extra firewall ports are opened:
+```bash
+ssh -p 2222 -L 3000:127.0.0.1:3000 adminuser@127.0.0.1
+# then open http://localhost:3000
+```
+Prometheus was added as a data source (`http://localhost:9090`) and the Node Exporter Full dashboard (ID 1860) was imported, showing CPU, memory, disk, network and uptime.
+
+Prometheus targets up:
+
+![Prometheus status](screenshots/prometheus%20status.png)
+
+Grafana data source connected:
+
+![Grafana data source](screenshots/grafana%20datasource.png)
+
+Grafana dashboard:
+
+![Grafana dashboard 1](screenshots/grafana%20dashboard%201.png)
+
+![Grafana dashboard 2](screenshots/grafana%20dashboard%202.png)
 
 ---
 
@@ -287,7 +324,7 @@ sudo docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' nginx
 - Password policy: minimum 12 characters, 3 character classes, 90-day expiry
 - Least privilege: only `adminuser` has sudo; `appuser` is unprivileged
 - UFW default-deny incoming; only 22, 80, 443 allowed
-- Node Exporter bound to localhost, port 9100 not exposed
+- Node Exporter, Prometheus and Grafana bound to localhost; Grafana is reached through an SSH tunnel, so ports 9100, 9090 and 3000 are not exposed
 - Config validated (`sshd -t`, `nginx -t`) before restarts
 
 ## 9. Troubleshooting Notes
