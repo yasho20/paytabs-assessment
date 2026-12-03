@@ -108,7 +108,31 @@ sudo ufw status verbose
 | HTTP | 80 |
 | HTTPS | 443 |
 
-Screenshots: `screenshots/` (users, ssh-hardening, password-policy, ufw).
+**Evidence**
+
+Users created, `adminuser` in the sudo group:
+
+![Users](screenshots/users.png)
+
+SSH hardening settings active:
+
+![SSH hardening](screenshots/ssh%20hardening.png)
+
+Key-based login works:
+
+![Key login works](screenshots/key%20login%20works.png)
+
+Root login and password login denied:
+
+![Password denied](screenshots/password%20denied.png)
+
+Password policy and expiry:
+
+![Password policy](screenshots/password%20policy.png)
+
+Firewall rules:
+
+![Firewall](screenshots/firewall.png)
 
 ---
 
@@ -142,6 +166,8 @@ tail -3 /var/log/nginx/server01.access.log
 ```
 All three requests return the page with HTTP 200 and appear in the access log.
 
+![Nginx site](screenshots/Nginx%20site.png)
+
 ---
 
 ## 4. Monitoring & Alerting
@@ -173,6 +199,10 @@ curl -s localhost:9100/metrics | grep -E '^node_systemd_unit_state\{.*(nginx|ssh
 ```
 nginx, ssh and rsyslog all report `1` (active).
 
+![Node Exporter](screenshots/NODE%20EXPORTER.png)
+
+![Node Exporter metrics](screenshots/prometheus%20node%20exporter.png)
+
 ### Bonus: Prometheus + Grafana
 _Status: (update this section if completed)_
 
@@ -199,6 +229,14 @@ _Status: (update this section if completed)_
 
 **Prevention:** Run `nginx -t` before every reload or restart; keep config backups.
 
+Site broken (config typo):
+
+![Troubleshooting broken](screenshots/toubleshooting%20broken.png)
+
+Site restored:
+
+![Troubleshooting fixed](screenshots/troubleshooting%20fixed.png)
+
 ---
 
 ## 6. Automation: `healthcheck.sh`
@@ -209,6 +247,8 @@ chmod +x healthcheck.sh
 ./healthcheck.sh
 ```
 Reports hostname, uptime, CPU usage, memory usage, disk usage, Nginx running status, and the top 5 memory-consuming processes. Tested with Nginx running and stopped (`Nginx : Stopped`).
+
+![Healthcheck](screenshots/healthcheck.png)
 
 ---
 
@@ -228,6 +268,8 @@ curl http://localhost:8080
 sudo docker logs nginx
 sudo docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' nginx
 ```
+
+![Docker](screenshots/docker.png)
 
 | Concept | Explanation |
 |---|---|
