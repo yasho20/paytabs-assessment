@@ -88,7 +88,7 @@ curl -s -X POST http://localhost:8080/api/transaction -H 'Content-Type: applicat
 **Balance / history**
 ```bash
 curl -s http://localhost:8080/api/card/balance/4123456789012345
-# {"balance":850,"cardNumber":"4123456789012345","respCode":"00","status":"SUCCESS"}
+# {"balance":850,"cardNumber":"xxxxxxxxxxxx2345","respCode":"00","status":"SUCCESS"}
 
 curl -s http://localhost:8080/api/card/transactions/4123456789012345
 ```
@@ -145,3 +145,4 @@ Validation order: request format → card exists → card ACTIVE → PIN → bal
 - **Balance/history endpoints are unauthenticated** (as specified); card numbers would need auth in production.
 - **Money as integers:** avoids float rounding; a real system would use minor units (cents/fils).
 - **Data is in memory:** restarting the server resets all cards and history.
+- **Card masking:** responses and history show only the last 4 digits of the card number; the full number is used internally for lookups.
