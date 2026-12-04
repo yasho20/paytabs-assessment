@@ -11,6 +11,20 @@ Linux-based infrastructure environment simulating a small production deployment.
 | Web server | Nginx (host) + Nginx (Docker) |
 | Monitoring | Prometheus Node Exporter |
 
+## Requirements coverage
+
+| Brief requirement | Where it is covered |
+|---|---|
+| 1. Linux server setup and hardening | Section 2 (users, SSH keys, password policy, sudo, root login disabled, UFW) |
+| 2. Web application hosting | Section 3 (Nginx, custom hostname, access/error logs, curl validation) |
+| 3. Monitoring and alerting | Section 4 (Node Exporter, systemd service monitoring, Prometheus + Grafana bonus) |
+| 4. Network and service troubleshooting | Section 5 (problem, investigation, root cause, resolution) |
+| 5. Automation | Section 6 and `configs/healthcheck.sh` |
+| 6. Infrastructure documentation | This README: architecture (Section 1), install and configuration (Sections 2-4, 7), security controls (Section 8), monitoring (Section 4), troubleshooting notes (Section 9) |
+| 7. Docker deployment | Section 7 (image, container, port mapping, logs, restart policy) |
+
+Note: the assessment brief did not specify what the sample website must display, so the page shows the hostname, stack and deployer.
+
 ## Repository layout
 
 ```
@@ -201,7 +215,13 @@ curl -s localhost:9100/metrics | grep -E '^node_systemd_unit_state\{.*(nginx|ssh
 ```
 nginx, ssh and rsyslog all report `1` (active).
 
+Exported metrics for CPU, memory, disk (size and free space), network and uptime:
+
+![Exported metrics](screenshots/exported%20metrics.png)
+
 ![Node Exporter](screenshots/NODE%20EXPORTER.png)
+
+Initial install and service status (before the exporter was restricted to localhost):
 
 ![Node Exporter metrics](screenshots/prometheus%20node%20exporter.png)
 
@@ -286,6 +306,14 @@ chmod +x healthcheck.sh
 Reports hostname, uptime, CPU usage, memory usage, disk usage, Nginx running status, and the top 5 memory-consuming processes. Tested with Nginx running and stopped (`Nginx : Stopped`).
 
 ![Healthcheck](screenshots/healthcheck.png)
+
+Nginx stopped:
+
+![Healthcheck, Nginx stopped](screenshots/healthcheck%20stopped.png)
+
+Nginx running again:
+
+![Healthcheck, Nginx running](screenshots/healthcheck%20running.png)
 
 ---
 
