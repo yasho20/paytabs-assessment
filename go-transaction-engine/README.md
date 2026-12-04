@@ -115,10 +115,6 @@ curl.exe http://localhost:8080/api/card/transactions/4123456789012345
 go test ./... -v
 
 
-
-Alternative that always works: put the JSON in a file (`body.json`) and run
-`curl.exe -X POST http://localhost:8080/api/transaction -H "Content-Type: application/json" -d "@body.json"`
-
 ## Postman
 Import `postman_collection.json` (uses a `baseUrl` variable, default `http://localhost:8080`).
 
