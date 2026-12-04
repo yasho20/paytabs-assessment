@@ -18,15 +18,22 @@ public class CardService {
     public CardService(CardRepo cards, TxnRepo txns, Crypto crypto) {
         this.cards = cards; this.txns = txns; this.crypto = crypto;
     }
-
+    
     @Transactional
     public Map<String, Object> process(String cardNo, String pin, BigDecimal amount, String type) {
-        if (cardNo == null || pin == null || amount == null || type == null || amount.signum() <= 0
-                || !(type.equals("withdraw") || type.equals("topup")))
+        if (cardNo == null || pin == null || amount == null || type == null
+                || !(type.equals("withdraw") || type.equals("topup"))) {
             return record(null, cardNo, type, amount, "DECLINED", "Invalid request");
+        }
+
         amount = amount.setScale(2, RoundingMode.HALF_UP);
 
-        Optional<Card> found = cards.lockByCardHash(crypto.cardLookupHash(cardNo)); // row lock
+        if (amount.signum() <= 0) {
+            return record(null, cardNo, type, amount, "DECLINED", "Amount must be greater than zero");
+        }
+
+        Optional<Card> found = cards.lockByCardHash(crypto.cardLookupHash(cardNo));
+
         if (found.isEmpty()) return record(null, cardNo, type, amount, "DECLINED", "Invalid card");
         Card c = found.get();
         if (!crypto.pinMatches(pin, c.pinSalt, c.pinHash))
