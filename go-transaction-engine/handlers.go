@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -31,6 +32,13 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }
+func maskCardNumber(number string) string {
+	if len(number) <= 4 {
+		return number
+	}
+
+	return strings.Repeat("*", len(number)-4) + number[len(number)-4:]
+}
 
 func newRouter(s *Store) http.Handler {
 	mux := http.NewServeMux()
@@ -41,6 +49,11 @@ func newRouter(s *Store) http.Handler {
 		dec.DisallowUnknownFields()
 		var req TransactionRequest
 		if err := dec.Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, fail(RespFormatError, "Invalid JSON body"))
+			return
+		}
+
+		if err := dec.Decode(&struct{}{}); err != io.EOF {
 			writeJSON(w, http.StatusBadRequest, fail(RespFormatError, "Invalid JSON body"))
 			return
 		}
@@ -56,7 +69,8 @@ func newRouter(s *Store) http.Handler {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"status": "SUCCESS", "respCode": RespSuccess,
-			"cardNumber": r.PathValue("cardNumber"), "balance": bal,
+			"cardNumber": maskCardNumber(r.PathValue("cardNumber")),
+			"balance":    bal,
 		})
 	})
 
@@ -68,7 +82,7 @@ func newRouter(s *Store) http.Handler {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"status": "SUCCESS", "respCode": RespSuccess,
-			"cardNumber": r.PathValue("cardNumber"), "transactions": txns,
+			"cardNumber": maskCardNumber(r.PathValue("cardNumber")), "transactions": txns,
 		})
 	})
 

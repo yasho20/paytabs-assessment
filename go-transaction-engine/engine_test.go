@@ -118,7 +118,7 @@ func TestHistoryLogsSuccessAndFailureWithoutPIN(t *testing.T) {
 	}
 	want := []string{"SUCCESS", "FAILED", "FAILED"}
 	for i, tx := range out.Transactions {
-		if tx.Status != want[i] || tx.TransactionID == "" || tx.Timestamp.IsZero() || tx.CardNumber != johnCard {
+		if tx.Status != want[i] || tx.TransactionID == "" || tx.Timestamp.IsZero() || tx.CardNumber != "************2345" {
 			t.Errorf("txn %d malformed: %+v", i, tx)
 		}
 	}
@@ -149,6 +149,19 @@ func TestMaskPath(t *testing.T) {
 	got := maskPath("/api/card/balance/4123456789012345")
 	if got != "/api/card/balance/************2345" {
 		t.Errorf("maskPath = %s", got)
+	}
+}
+
+func TestRejectsTrailingJSON(t *testing.T) {
+	h := newRouter(NewStore(seedCards()))
+
+	body := txBody(johnCard, "1234", "withdraw", 10) +
+		` {"extra":"data"}`
+
+	code, out := do(t, h, "POST", "/api/transaction", body)
+
+	if code != 400 || out["respCode"] != "30" {
+		t.Errorf("got %d %v, want HTTP 400 and code 30", code, out)
 	}
 }
 
